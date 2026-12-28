@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153e3b">
+<title>Mexican Train Scorekeeper</title>
+<meta name="description" content="Offline domino scorekeeper with photo pip detection">
+<link rel="manifest" href="./manifest.webmanifest?v=4" crossorigin="use-credentials">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--ink:#183b39;--muted:#687875;--bg:#f5f3eb;--card:#fffefa;--brand:#15594f;--brand2:#e2eee8;--stroke:#dde3d9;--gold:#e9b464;--danger:#a13f3f;--shadow:0 8px 24px #183b390b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh}button,input,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button{border:0;background:none;color:inherit}a{color:var(--brand)}
+header{padding:22px max(18px,env(safe-area-inset-left)) 26px;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.head{max-width:720px;margin:auto;display:flex;align-items:center;gap:12px}.logo{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:15px;background:var(--gold);color:var(--ink);transform:rotate(-8deg);flex:none}.logo .tile{width:24px;height:42px;box-shadow:none;border:1px solid #183b39}.head h1{font-weight:760;font-size:23px;margin:0;letter-spacing:-.7px}.head p{font-size:13px;color:#d0dfd7;margin:3px 0 0}.head .right{margin-left:auto}
+main{max-width:720px;margin:0 auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:20px;box-shadow:var(--shadow);padding:18px}.card h2{font-size:19px;margin:0;letter-spacing:-.4px}.sub{font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0 0}.setup h2{font-size:26px;letter-spacing:-.9px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.tag{background:var(--brand2);color:var(--brand);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap}.btn{min-height:46px;padding:11px 14px;border:1px solid var(--stroke);border-radius:12px;font-weight:700;background:#fffefa;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:14px}.btn.primary{background:var(--brand);color:white;border-color:var(--brand)}.btn.secondary{background:var(--brand2);color:var(--brand);border-color:transparent}.btn.danger{color:var(--danger)}.btn.block{width:100%}.btn.small{min-height:40px;padding:8px 10px;font-size:13px}.head .btn{color:white;border-color:#ffffff35;background:#ffffff0d}.formline{display:grid;grid-template-columns:1fr 44px;gap:8px;margin-top:9px;align-items:center}.field{width:100%;min-width:0;height:50px;font-size:16px;border:1px solid #cfd8ce;border-radius:12px;background:#fff;padding:10px 12px;color:var(--ink)}.label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.setup-actions{display:grid;gap:10px;margin-top:16px}.player-inputs{margin-top:14px}.two{display:flex;gap:8px;flex-wrap:wrap}.two>.btn{flex:1}
+.roundcard{background:linear-gradient(120deg,#153e3b,#1f5e50);color:#f7fbf7;border:0;padding:18px;overflow:hidden}.roundtop{display:flex;align-items:center;justify-content:space-between;gap:12px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1px;color:#c8ded5;text-transform:uppercase}.round-title{overflow-wrap:anywhere;font-size:29px;letter-spacing:-1px;font-weight:820;margin:4px 0}.roundcard .sub{color:#d9e6dc}.round-tile{display:flex;align-items:center;gap:8px;flex:none}.tile{background:#fffdf5;color:var(--ink);border-radius:7px;border:1px solid #c1c9be;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;width:37px;height:66px;box-shadow:0 2px 3px #0002}.tile span{flex:1;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1}.tile span+span{border-top:1px solid #789188}.large.tile{height:78px;width:43px}.large.tile span{font-size:22px}.progress{height:7px;background:#ffffff26;overflow:hidden;border-radius:10px;margin-top:16px}.progress i{display:block;height:100%;background:var(--gold);border-radius:10px}
+.entry{display:grid;gap:0}.entryrow{display:grid;grid-template-columns:minmax(0,1fr) 80px 68px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--stroke)}.entryrow:last-child{border-bottom:0}.name{font-size:16px;font-weight:750;overflow-wrap:anywhere}.running{font-size:12px;color:var(--muted);margin-top:3px}.score{width:100%;height:48px;text-align:center;font-size:23px;font-weight:750;border:1px solid #c9d4cb;background:#fff;border-radius:11px;color:var(--ink);padding:5px;min-width:0;appearance:textfield}.score::-webkit-inner-spin-button,.score::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.score::placeholder{color:#b6c1bc;font-size:20px}.helper{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 13px;font-size:12px;color:var(--muted)}.record{font-size:16px;min-height:53px}.standing{display:grid;gap:8px}.standingrow{display:grid;grid-template-columns:29px minmax(0,1fr) auto;align-items:center;gap:10px;background:#f4f6f0;border-radius:12px;padding:11px 12px}.standingrow:first-child{background:#e4eee4}.rank{font-weight:800;color:var(--brand);font-size:16px}.standingrow .name{font-size:15px}.total{font-size:22px;font-weight:820;font-variant-numeric:tabular-nums;line-height:1}.total small{font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.history{overflow-x:auto}.history table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}.history th,.history td{text-align:right;border-bottom:1px solid var(--stroke);padding:12px 9px;font-variant-numeric:tabular-nums}.history th:first-child,.history td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}.history th{color:var(--muted);font-size:12px;font-weight:700}.history tr:last-child td{border-bottom:0}.history .edit{color:var(--brand);font-size:13px;font-weight:750;text-decoration:underline;padding:10px 3px}.footer{margin:3px 0 0;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.footer .btn{flex:1;white-space:nowrap}.notice{font-size:13px;color:#79561c;background:#fff0d3;padding:10px 12px;border-radius:12px;line-height:1.4}
+dialog{margin:auto auto max(0px,env(safe-area-inset-bottom));width:min(100%, 560px);max-width:none;padding:0;border:0;background:var(--card);border-radius:22px 22px 0 0;color:var(--ink);max-height:94dvh;overflow:auto;box-shadow:0 -12px 50px #163b3926}dialog::backdrop{background:#152b29a6}.modal{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}.modal h2{margin:0;font-size:21px;letter-spacing:-.5px}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.modal-head .btn{flex:none}.tally-total{display:flex;align-items:center;justify-content:space-between;background:var(--brand2);border-radius:15px;padding:13px 15px;font-weight:700}.tally-total strong{font-size:35px;line-height:1;font-variant-numeric:tabular-nums}.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pip{min-height:46px;background:#fff;border:1px solid #cdd7cf;border-radius:10px;font-size:19px;font-weight:750}.pip.selected{background:var(--brand);border-color:var(--brand);color:white}.pick-info{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}.pips-row{display:flex;gap:7px;overflow:auto;padding:3px 0;min-height:30px;align-items:center}.pips-row .tile{flex:none}.tilebase{font-size:12px;color:var(--muted);white-space:nowrap}.modal-actions{display:flex;gap:8px}.modal-actions>.btn{flex:1}.editrow{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:12px;padding:7px 0}.editfields{overflow:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.hint{font-size:12px;color:var(--muted);margin:0;line-height:1.5}
+@media(min-width:600px){main{padding:20px 22px 30px}.card{padding:22px}dialog{margin:auto;border-radius:22px;max-height:90dvh}.choices{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:360px){main{padding:12px 9px}.card{padding:14px}.entryrow{grid-template-columns:minmax(0,1fr) 65px 62px;gap:6px}.head h1{font-size:20px}.settings{grid-template-columns:1fr}.btn{padding-inline:10px}}
+
+.entry-actions{display:grid;gap:5px}.entry-actions .btn{min-height:37px;padding:6px;font-size:12px}.entry-actions .photo-btn{background:var(--brand);border-color:var(--brand);color:white}
+.photo-intro{background:var(--brand2);border-radius:16px;padding:22px 16px;text-align:center}.photo-intro h3{font-size:18px;margin:10px 0 7px}.photo-intro p{font-size:14px;line-height:1.5;margin:0;color:var(--muted)}.photo-symbol{font-weight:800;font-size:38px;color:var(--brand);line-height:1}
+.photo-modal{gap:10px}.photo-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.photo-toolgroup{display:flex;align-items:center;gap:4px}.photo-toolgroup .btn{min-height:40px;padding:6px 9px}.photo-toolgroup #zoomlabel{font-weight:750;min-width:22px;text-align:center;font-size:13px}.photo-view{position:relative;max-height:49dvh;overflow:auto;border-radius:12px;background:#142824;overscroll-behavior:contain;border:1px solid var(--stroke)}.photo-view canvas{display:block;height:auto;width:100%;max-width:none;cursor:crosshair;touch-action:pan-x pan-y}.photo-sensitivity{display:flex;gap:10px;align-items:center;justify-content:space-between}.photo-sensitivity .label{margin:0;white-space:nowrap}.photo-sensitivity .field{width:auto;max-width:55%;height:44px}.blank-option{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:650;padding:10px;background:var(--brand2);border-radius:10px}.blank-option input{width:19px;height:19px;accent-color:var(--brand)}.photo-replace{font-size:13px;color:var(--brand);font-weight:650}.photo-replace summary{cursor:pointer;min-height:34px;line-height:34px}.photo-replace .two{margin-top:6px}
+
+:root{--bg:#f1f5f1;--card:#ffffff;--stroke:#dce5de;--shadow:0 6px 20px #183b3909}
+header{padding:calc(12px + env(safe-area-inset-top)) 14px 14px;position:sticky;top:0;z-index:5;background:#123d37;box-shadow:0 3px 15px #183b3915}
+.head{gap:10px}.app-icon{width:43px;height:43px;border-radius:12px;flex:none}.brandline{min-width:0;flex:1}.head h1{font-size:19px;line-height:1.1;letter-spacing:-.5px}.head p{font-size:12px;margin-top:5px}.head p.ready{color:#8ce3bf}.head-actions{display:flex;gap:4px;align-items:center}.head-actions .btn{white-space:nowrap;font-size:12px;padding:7px 9px;min-height:39px}.head-actions .btn[hidden]{display:none}
+main{gap:13px;padding-top:14px}.card{border-radius:17px;padding:16px}.sub{font-size:14px}.hint{font-size:13px}.btn{font-size:15px;min-height:46px}.btn.small{font-size:13px}.tag{font-size:13px}.record{font-size:16px;min-height:51px}.label{font-size:14px}
+.entryrow{grid-template-columns:minmax(0,1fr) 72px 146px;gap:8px;padding:11px 0}.entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.entry-actions .btn{min-height:42px;font-size:13px;padding:5px}.entry-actions .tiles-btn{grid-column:1 / -1;background:#f6f8f5;min-height:31px;font-size:12px}.entryrow.scored .score{border-color:#87bfa3;background:#f2faf5}.entryrow.scored .running{color:var(--brand)}.scan-next{margin-bottom:12px;min-height:49px}.helper{margin-bottom:4px}.helper span{font-size:13px}.record-dock{padding-top:12px}.roundcard{padding:18px}
+.saved-game-list{display:grid;gap:9px}.saved-game{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:13px 12px;border:1px solid var(--stroke);border-radius:14px;background:#fafcf9;min-height:64px}.saved-game>span:first-child{min-width:0;flex:1}.saved-game b{display:block;font-size:15px;overflow-wrap:anywhere}.saved-game small{display:block;font-size:13px;color:var(--muted);margin-top:4px}.history-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history-summary>div{padding:15px;background:var(--brand2);border-radius:14px;display:grid;gap:5px}.history-summary strong{font-size:28px;line-height:1}.history-summary span{font-size:13px;font-weight:700}.wins-list{padding:12px 14px;border-radius:14px;border:1px solid var(--stroke)}.wins-list h3,.install-guide h3{font-size:16px;margin:0 0 10px}.wins-list>div{display:flex;justify-content:space-between;font-size:15px;padding:6px 0}.wins-list .hint{margin-top:4px}.install-guide ol{padding-left:22px;line-height:1.55;margin:0 0 17px;font-size:15px}.install-guide li{margin:4px 0}
+.photo-toolbar{gap:6px}.photo-view{max-height:43dvh}.photo-modal .two>.btn{min-width:0;font-size:13px;padding-inline:8px}.photo-modal .record{margin-top:4px}.photo-modal .hint{font-size:13px}.photo-modal .tally-total{position:sticky;top:0;z-index:2}
+@media(max-width:390px){.entryrow{grid-template-columns:minmax(0,1fr) 62px 130px;gap:6px}.entry-actions .btn{font-size:12px}.head{gap:7px}.head h1{font-size:18px}.head-actions .btn{font-size:11px;padding:6px 8px}.app-icon{width:40px;height:40px}.card{padding:14px}}
+@media(max-width:330px){.entryrow{grid-template-columns:minmax(0,1fr) 60px 112px;gap:4px}.head-actions{flex-direction:column}.head-actions .btn{min-height:29px}}
+</style>
+</head>
+<body>
+<header><div class="head"><img src="./icon-192.png" alt="" class="app-icon"><div class="brandline"><h1>Mexican Train</h1><p id="offlinestatus" role="status">Online setup</p></div><div class="head-actions"><button class="btn small" id="historyapp">History</button><button class="btn small" id="installapp">Install app</button></div></div></header>
+<main id="app"></main>
+<dialog id="dialog"></dialog>
+<input type="file" accept=".json,application/json" id="importfile" hidden>
+<script>
+"use strict";
+const KEY="mexican-train-scorer-v1", app=document.querySelector("#app"), dialog=document.querySelector("#dialog");
+const el=(s)=>document.querySelector(s), esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const defaults=()=>({version:1,players:[],start:12,blank:0,rounds:[],draft:[],ended:false});
+let storageOK=true,state=defaults(), setupNames=["","","",""], setupStart=12,setupBlank=0, tally=null,editIndex=null;
+const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+const scoreValid=x=>typeof x==="number"&&integer(x,0,99999);
+const labels=()=>state.players.map((p,i)=>p||"Player "+(i+1));
+function validate(s){
+ return s&&s.version===1&&Array.isArray(s.players)&&s.players.length>=2&&s.players.length<=20&&s.players.every(p=>typeof p==="string"&&p.trim().length>0&&p.length<=50)&&[6,9,12,15,18].includes(s.start)&&[0,50].includes(s.blank)&&Array.isArray(s.rounds)&&s.rounds.length<=s.start+1&&s.rounds.every(r=>Array.isArray(r)&&r.length===s.players.length&&r.every(scoreValid))&&Array.isArray(s.draft)&&s.draft.length===s.players.length&&s.draft.every(n=>n===null||scoreValid(n))&&typeof s.ended==="boolean";
+}
+const STORE_KEY="mexican-train-app-v2";
+let pastGames=[];
+const copyGame=g=>JSON.parse(JSON.stringify(g));
+function newId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}
+function normalizeGame(g){
+ const v=copyGame(g);v.gameId=typeof v.gameId==="string"&&/^[a-zA-Z0-9-]{1,80}$/.test(v.gameId)?v.gameId:newId();
+ const goodDate=d=>typeof d==="string"&&d.length<=32&&Number.isFinite(Date.parse(d));
+ v.startedAt=goodDate(v.startedAt)?v.startedAt:new Date().toISOString();
+ v.updatedAt=goodDate(v.updatedAt)?v.updatedAt:v.startedAt;
+ return v;
+}
+const isFinished=g=>g.ended||g.rounds.length>=g.start+1;
+const gameTotals=g=>g.players.map((_,i)=>g.rounds.reduce((sum,r)=>sum+r[i],0));
+function archiveGame(g){
+ if(!validate(g))return;
+ const saved=normalizeGame(g);
+ pastGames=[saved,...pastGames.filter(x=>x.gameId!==saved.gameId)].slice(0,100);
+}
+function loadStored(){
+ try{
+  const raw=localStorage.getItem(STORE_KEY);
+  if(raw){
+   const data=JSON.parse(raw);
+   if(data&&data.version===2){
+    if(Array.isArray(data.history))pastGames=data.history.filter(validate).slice(0,100).map(normalizeGame);
+    if(validate(data.active))state=normalizeGame(data.active);
+    return;
+   }
+  }
+  const legacy=localStorage.getItem(KEY);if(legacy){const game=JSON.parse(legacy);if(validate(game))state=normalizeGame(game)}
+ }catch(e){storageOK=false}
+}
+function save(){
+ try{
+  if(validate(state)){
+   if(!state.gameId)state=normalizeGame(state);
+   state.updatedAt=new Date().toISOString();
+   if(isFinished(state))archiveGame(state);
+   else pastGames=pastGames.filter(g=>g.gameId!==state.gameId);
+  }
+  localStorage.setItem(STORE_KEY,JSON.stringify({version:2,active:validate(state)?state:null,history:pastGames}));
+  storageOK=true;
+ }catch(e){storageOK=false}
+}
+function allGames(){
+ const list=validate(state)?[state,...pastGames.filter(g=>g.gameId!==state.gameId)]:pastGames;
+ return list.slice().sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+}
+function startNew(players,start,blank){
+ if(validate(state))archiveGame(state);
+ state=normalizeGame({version:1,players:players.slice(),start,blank,rounds:[],draft:players.map(()=>null),ended:false});
+ save();render();window.scrollTo(0,0);
+}
+function newSetup(){
+ if(validate(state)&&!confirm("Save this game to your history and start another?"))return;
+ if(validate(state)){archiveGame(state);setupNames=state.players.slice();setupStart=state.start;setupBlank=state.blank}
+ state=defaults();save();render();window.scrollTo(0,0);
+}
+function winLabel(g){
+ if(!isFinished(g)||!g.rounds.length)return "";
+ const ts=gameTotals(g),best=Math.min(...ts);
+ const names=g.players.filter((_,i)=>ts[i]===best);
+ return names.join(" & ")+(names.length>1?" tied":" won")+" · "+best+" pts";
+}
+function gameDate(g){
+ try{return new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(g.startedAt))}catch{return "Saved game"}
+}
+function openHistory(){
+ const games=allGames(),complete=games.filter(g=>isFinished(g)&&g.rounds.length);
+ const wins=new Map();
+ complete.forEach(g=>{const t=gameTotals(g),min=Math.min(...t);new Set(g.players.filter((_,i)=>t[i]===min)).forEach(n=>wins.set(n,(wins.get(n)||0)+1))});
+ const ranks=[...wins.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ dialog.innerHTML='<div class="modal"><div class="modal-head"><h2>Game history</h2><button class="btn small" id="historyclose">Close</button></div>'+
+ '<div class="history-summary"><div><strong>'+complete.length+'</strong><span>Finished games</span></div><div><strong>'+games.filter(g=>!isFinished(g)).length+'</strong><span>In progress</span></div></div>'+
+ (ranks.length?'<div class="wins-list"><h3>Most wins</h3>'+ranks.slice(0,5).map(([n,q])=>'<div><span>'+esc(n)+'</span><b>'+q+'</b></div>').join("")+'<p class="hint">Joint winners each receive a win.</p></div>':'')+
+ '<div class="saved-game-list">'+(games.length?games.map((g,i)=>'<button class="saved-game" data-game="'+i+'"><span><b>'+esc(g.players.join(", "))+'</b><small>'+esc(gameDate(g))+' · '+g.rounds.length+'/'+(g.start+1)+' rounds</small>'+(winLabel(g)?'<small>'+esc(winLabel(g))+'</small>':'')+'</span><span class="tag">'+(state.gameId===g.gameId?'Current':isFinished(g)?'Finished':'Paused')+'</span></button>').join(""):'<p class="sub">Played games appear here automatically. Start a game to get going.</p>')+'</div>'+
+ '<div class="two"><button class="btn secondary" id="historybackup">Back up all games</button><button class="btn" id="historyload">Import backup</button></div></div>';
+ if(!dialog.open)dialog.showModal();
+ el("#historyclose").onclick=()=>dialog.close();
+ el("#historybackup").onclick=exportBackup;el("#historyload").onclick=()=>el("#importfile").click();
+ dialog.querySelectorAll("[data-game]").forEach(b=>b.onclick=()=>openGameDetail(games[+b.dataset.game]));
+}
+function openGameDetail(g){
+ const t=gameTotals(g),order=g.players.map((name,i)=>({name,score:t[i]})).sort((a,b)=>a.score-b.score);
+ dialog.innerHTML='<div class="modal"><div class="modal-head"><h2>Game results</h2><button class="btn small" id="historyback">Back</button></div><p class="sub">'+esc(gameDate(g))+' · Double '+g.start+' · '+g.rounds.length+' rounds</p>'+
+ (winLabel(g)?'<div class="tally-total">'+esc(winLabel(g))+'</div>':'')+
+ '<div class="standing">'+order.map((q,i)=>'<div class="standingrow"><div class="rank">'+(1+order.filter(x=>x.score<q.score).length)+'.</div><span class="name">'+esc(q.name)+'</span><div class="total">'+q.score+'<small>pts</small></div></div>').join("")+'</div>'+
+ (g.rounds.length?'<div class="history"><table><thead><tr><th>Double</th>'+g.players.map(n=>'<th>'+esc(n)+'</th>').join("")+'</tr></thead><tbody>'+g.rounds.map((r,i)=>'<tr><td>'+(g.start-i)+'</td>'+r.map(n=>'<td>'+n+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':'')+
+ '<button class="btn primary block record" id="restoregame">'+(isFinished(g)?'Open game':'Resume game')+'</button><div class="two"><button class="btn secondary" id="rematchgame">Rematch</button><button class="btn" id="csvgame">Export scores CSV</button></div></div>';
+ el("#historyback").onclick=openHistory;
+ el("#restoregame").onclick=()=>{
+  if(state.gameId!==g.gameId){if(validate(state)&&!confirm("Save the current game to history and open this one?"))return;if(validate(state))archiveGame(state);state=normalizeGame(g);save()}
+  dialog.close();render();window.scrollTo(0,0);
+ };
+ el("#rematchgame").onclick=()=>{if(validate(state)&&!isFinished(state)&&!confirm("Save the current game and start a rematch?"))return;dialog.close();startNew(g.players,g.start,g.blank)};
+ el("#csvgame").onclick=()=>downloadScores(g);
+}
+function downloadFile(name,type,content){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function downloadScores(g){
+ const csvCell=v=>{let s=String(v);if(typeof v==="string"&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ const rows=[["Double",...g.players],...g.rounds.map((r,i)=>[g.start-i,...r]),["Total",...gameTotals(g)]];
+ downloadFile("Mexican_Train_Scores.csv","text/csv;charset=utf-8","\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n"));
+}
+function exportBackup(){downloadFile("Mexican_Train_Backup.json","application/json",JSON.stringify({format:"mexican-train-backup",version:2,active:validate(state)?state:null,history:pastGames},null,2))}
+async function importBackup(file){
+ try{
+  if(file.size>5000000)throw Error("File too large");const data=JSON.parse(await file.text());
+  let active=null,history=[];
+  if(validate(data))active=normalizeGame(data);
+  else if(data&&data.format==="mexican-train-backup"&&data.version===2&&Array.isArray(data.history)&&data.history.length<=100&&data.history.every(validate)&&(data.active===null||validate(data.active))){active=data.active?normalizeGame(data.active):null;history=data.history.map(normalizeGame)}
+  else throw Error("Invalid backup");
+  if(validate(state)&&!confirm("Import the backup? Your current game will be saved to history."))return;
+  if(validate(state))archiveGame(state);
+  const merged=new Map();for(const g of [...pastGames,...history]){const old=merged.get(g.gameId);if(!old||Date.parse(g.updatedAt)>Date.parse(old.updatedAt))merged.set(g.gameId,g)}
+  pastGames=[...merged.values()].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
+  if(active)state=active;else if(!validate(state))state=defaults();
+  save();if(dialog.open)dialog.close();render();window.scrollTo(0,0);
+ }catch(e){alert("Could not load this backup. Choose a valid Mexican Train JSON backup.")}
+}
+
+loadStored();
+const totals=()=>state.players.map((_,i)=>state.rounds.reduce((sum,r)=>sum+r[i],0));
+const finished=()=>state.ended||state.rounds.length>=state.start+1;
+const roundNo=()=>state.start-state.rounds.length;
+function render(){
+ if(!state.players.length){renderSetup();return}
+ const rounds=state.rounds.length, scores=totals(),done=finished();
+ const listing=state.players.map((name,i)=>({name,i,score:scores[i]})).sort((a,b)=>a.score-b.score||a.i-b.i);
+ let ranks=listing.map((p,i)=>i===0||listing[i-1].score!==p.score?i+1:null);for(let i=1;i<ranks.length;i++)if(ranks[i]===null)ranks[i]=ranks[i-1];
+ const winners=listing.filter(p=>p.score===listing[0].score).map(p=>p.name);
+ const roundLabel=done?(rounds? (winners.length>1?"Joint winners":"Winner"):"Game ended"):"Round "+(rounds+1)+" of "+(state.start+1);
+ app.innerHTML=
+  '<section class="roundcard card"><div class="roundtop"><div><div class="eyebrow">'+esc(roundLabel)+'</div><div class="round-title">'+(done?(rounds?esc(winners.join(" & ")):"No rounds played"):"Double "+roundNo())+'</div><p class="sub">'+(done?(rounds?winners.length>1?"Tied on ":"Finishing score: " : "Start a new game when ready.")+(rounds?listing[0].score+" points":""):"Enter the pips remaining in each player’s hand.")+'</p></div>'+(done?'':tileHTML(roundNo(),roundNo(),"large"))+'</div><div class="progress" aria-label="'+rounds+' rounds recorded"><i style="width:'+100*rounds/(state.start+1)+'%"></i></div></section>'+
+  (!done?'<section class="card" id="scores"><div class="sectionhead"><h2>Round scores</h2><span class="tag" id="entrycount"></span></div><button class="btn primary block scan-next" id="scannext">Scan next player</button><div class="helper"><span>One tap for a player who went out.</span><button type="button" class="btn small" id="clearround">Clear</button></div><div class="entry">'+state.players.map((p,i)=>'<div class="entryrow"><div><div class="name">'+esc(p)+'</div><div class="running">'+scores[i]+' total</div></div><label class="sr" for="score'+i+'">'+esc(p)+' score</label><input class="score" id="score'+i+'" data-score="'+i+'" type="text" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]*" placeholder="–" value="'+(state.draft[i]===null?"":state.draft[i])+'"><div class="entry-actions"><button class="btn photo-btn" data-photo="'+i+'" aria-label="Photo score for '+esc(p)+'">Scan</button><button class="btn secondary" data-out="'+i+'" aria-label="Zero score for '+esc(p)+'">Out · 0</button><button class="btn tiles-btn" data-tiles="'+i+'">Tiles</button></div></div>').join("")+'</div><div class="record-dock"><button class="btn primary block record" id="record">Record round</button></div></section>':'')+
+  '<section class="card"><div class="sectionhead"><h2>'+(done?'Final standings':'Leaderboard')+'</h2><span class="tag">Lowest wins</span></div><div class="standing">'+listing.map((p,i)=>'<div class="standingrow"><div class="rank">'+(rounds?ranks[i]+".":"–")+'</div><div class="name">'+esc(p.name)+'</div><div class="total">'+p.score+'<small>pts</small></div></div>').join("")+'</div>'+(rounds?'':'<p class="sub">Standings update after the first round.</p>')+'</section>'+
+  '<section class="card"><div class="sectionhead"><h2>Round history</h2><span class="tag">'+rounds+' saved</span></div>'+(rounds?'<div class="history"><table><thead><tr><th>Double</th>'+state.players.map(p=>'<th>'+esc(p)+'</th>').join("")+'<th></th></tr></thead><tbody>'+state.rounds.map((r,i)=>'<tr><td>'+ (state.start-i)+'</td>'+r.map(n=>'<td>'+n+'</td>').join("")+'<td><button class="edit" data-edit="'+i+'">Edit</button></td></tr>').join("")+'</tbody></table></div>':'<p class="sub">No rounds recorded yet.</p>')+'</section>'+
+  '<div class="footer">'+(done?'<button class="btn primary" id="rematch">Rematch</button>':'')+(done&&state.ended&&rounds<state.start+1?'<button class="btn" id="resume">Resume game</button>':!done?'<button class="btn" id="finish">Finish early</button>':'')+'<button class="btn" id="export">Save backup</button><button class="btn" id="load">Load backup</button><button class="btn" id="new">New game</button><button class="btn" id="csv">Export CSV</button></div>'+
+  (storageOK?'<p class="hint" style="text-align:center">Scores stay on this device. Back up your games to keep them safe.</p>':'<div class="notice">This browser cannot save automatically. Use Save backup before closing.</div>');
+ if(!done){
+  app.querySelectorAll("[data-score]").forEach(input=>{input.addEventListener("input",()=>{const i=Number(input.dataset.score);input.value=input.value.replace(/[^0-9]/g,"").slice(0,5);state.draft[i]=input.value===""?null:Number(input.value);save();updateEntry()});input.addEventListener("focus",()=>input.select())});
+  app.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>openPhoto(+b.dataset.photo,true));
+  app.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{const i=+b.dataset.out;if(state.draft[i]>0&&!confirm("Replace "+state.draft[i]+" points with 0?"))return;state.draft[i]=0;save();render()});
+  el("#scannext").onclick=()=>{const i=state.draft.findIndex(x=>x===null);if(i>=0)openPhoto(i,true)};
+  app.querySelectorAll("[data-tiles]").forEach(b=>b.onclick=()=>openTally(+b.dataset.tiles));
+  el("#clearround").onclick=()=>{if(state.draft.every(n=>n===null)||confirm("Clear all scores entered in this round?")){state.draft=state.players.map(()=>null);save();render()}};
+  el("#record").onclick=recordRound;updateEntry();
+ }
+ app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(+b.dataset.edit));
+ el("#export").onclick=exportBackup;el("#load").onclick=()=>el("#importfile").click();
+ el("#new").onclick=newSetup;el("#csv").onclick=()=>downloadScores(state);
+ if(el("#rematch"))el("#rematch").onclick=()=>startNew(state.players,state.start,state.blank);
+ if(el("#finish"))el("#finish").onclick=()=>{if(confirm("Finish the game with "+rounds+" recorded rounds? Unrecorded scores will not count.")){state.ended=true;save();render()}};
+ if(el("#resume"))el("#resume").onclick=()=>{state.ended=false;save();render()};
+}
+function updateEntry(){
+ const count=state.draft.filter(n=>n!==null).length;el("#entrycount").textContent=count+"/"+state.players.length+" entered";
+ el("#record").disabled=count!==state.players.length;
+ const next=state.draft.findIndex(x=>x===null);el("#scannext").disabled=next<0;el("#scannext").textContent=next<0?"All players scored":"Scan next: "+state.players[next];
+ app.querySelectorAll("[data-score]").forEach(input=>input.closest(".entryrow")?.classList.toggle("scored",state.draft[+input.dataset.score]!==null));
+ el("#record").textContent=state.rounds.length===state.start?"Record final round":"Record round";
+}
+function tileHTML(a,b,cls=""){return '<div class="tile '+cls+'" aria-label="'+a+'–'+b+'"><span>'+a+'</span><span>'+b+'</span></div>'}
+function renderSetup(){
+ app.innerHTML='<section class="card setup"><h2>New game</h2><p class="sub">Add players once. Scan their tiles or enter scores after every round.</p><div class="player-inputs"><span class="label">Players</span><div id="players">'+setupNames.map((n,i)=>'<div class="formline"><input class="field setupname" aria-label="Player '+(i+1)+' name" data-name="'+i+'" type="text" maxlength="50" placeholder="Player '+(i+1)+'" value="'+esc(n)+'"><button class="btn small" aria-label="Remove player '+(i+1)+'" data-remove="'+i+'" '+(setupNames.length<=2?'disabled':'')+'>×</button></div>').join("")+'</div><button class="btn secondary block" style="margin-top:10px" id="add" '+(setupNames.length>=20?"disabled":"")+'>+ Add player</button></div><div class="settings"><label><span class="label">Starting double</span><select class="field" id="start">'+[6,9,12,15,18].map(n=>'<option value="'+n+'" '+(n===setupStart?'selected':'')+'>Double '+n+'</option>').join("")+'</select></label><label><span class="label">Double blank score</span><select class="field" id="blank"><option value="0" '+(setupBlank===0?'selected':'')+'>0 points</option><option value="50" '+(setupBlank===50?'selected':'')+'>50 points</option></select></label></div><div class="setup-actions"><button class="btn block primary record" id="startgame">Start game</button>'+(pastGames.length?'<button class="btn secondary block" id="lastplayers">Play with last group</button>':'')+'<button class="btn block" id="load">Load saved game</button></div><p class="sub">Rounds count down to double 0. Lowest total wins.</p></section>';
+ app.querySelectorAll("[data-name]").forEach(i=>i.oninput=()=>setupNames[+i.dataset.name]=i.value);
+ app.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{if(setupNames.length>2){setupNames.splice(+b.dataset.remove,1);renderSetup()}});
+ el("#add").onclick=()=>{if(setupNames.length<20){setupNames.push("");renderSetup();app.querySelectorAll("[data-name]")[setupNames.length-1].focus()}};
+ el("#start").onchange=()=>setupStart=+el("#start").value;el("#blank").onchange=()=>setupBlank=+el("#blank").value;
+ el("#startgame").onclick=()=>startNew(setupNames.map((n,i)=>n.trim()||"Player "+(i+1)),setupStart,setupBlank);
+ if(el("#lastplayers"))el("#lastplayers").onclick=()=>{const g=pastGames[0];startNew(g.players,g.start,g.blank)};
+ el("#load").onclick=()=>el("#importfile").click();
+}
+function recordRound(){
+ if(finished()||state.draft.some(n=>!scoreValid(n)))return;
+ state.rounds.push(state.draft.slice());state.draft=state.players.map(()=>null);save();render();window.scrollTo(0,0);
+}
+const tileScore=(a,b)=>a===0&&b===0?state.blank:a+b;
+function openTally(i){
+ tally={i,base:state.draft[i]??0,left:null,right:null,tiles:[]};renderTally();dialog.showModal();
+}
+function tallySum(){return tally.base+tally.tiles.reduce((s,ab)=>s+tileScore(ab[0],ab[1]),0)}
+function renderTally(){
+ const t=tally,total=tallySum(),choose=t.left!==null&&t.right!==null;
+ dialog.innerHTML='<div class="modal"><div class="modal-head"><h2>Count tiles · '+esc(state.players[t.i])+'</h2><button class="btn small" id="close">Cancel</button></div><div class="tally-total"><div>Hand total<div class="hint">'+t.tiles.length+' tiles added'+(t.base>0?" · "+t.base+" existing points":"")+'</div></div><strong aria-live="polite">'+total+'</strong></div><div class="pick-info"><span>1. First half</span></div><div class="choices" aria-label="First half">'+Array.from({length:state.start+1},(_,n)=>'<button class="pip '+(t.left===n?'selected':'')+'" aria-pressed="'+(t.left===n)+'" data-pip="left" data-n="'+n+'">'+n+'</button>').join("")+'</div><div class="pick-info"><span>2. Second half</span></div><div class="choices" aria-label="Second half">'+Array.from({length:state.start+1},(_,n)=>'<button class="pip '+(t.right===n?'selected':'')+'" aria-pressed="'+(t.right===n)+'" data-pip="right" data-n="'+n+'">'+n+'</button>').join("")+'</div><button class="btn primary block" id="addtile" '+(!choose||total+(choose?tileScore(t.left,t.right):0)>99999?'disabled':'')+'>Add tile'+(choose?' · '+t.left+' + '+t.right+' = '+tileScore(t.left,t.right)+' points':'')+'</button><div class="pips-row">'+(t.base?'<span class="tilebase">+'+t.base+' existing</span>':'')+t.tiles.map(ab=>tileHTML(...ab)).join("")+(!t.tiles.length?'<span class="hint">Added tiles appear here.</span>':'')+'</div><div class="two"><button class="btn small" id="undo" '+(!t.tiles.length?'disabled':'')+'>Undo last tile</button><button class="btn small" id="cleartally" '+(total===0&&!t.tiles.length&&t.left===null&&t.right===null?'disabled':'')+'>Clear count</button></div><button class="btn secondary block record" id="usetotal" '+(t.left!==null||t.right!==null?'disabled':'')+'>Use '+total+' points</button><div class="hint">Add the selected tile before using the total.</div></div>';
+ dialog.querySelectorAll("[data-pip]").forEach(b=>b.onclick=()=>{t[b.dataset.pip]=+b.dataset.n;renderTally()});
+ el("#close").onclick=()=>dialog.close();
+ el("#addtile").onclick=()=>{if(t.left!==null&&t.right!==null&&tallySum()+tileScore(t.left,t.right)<=99999){t.tiles.push([t.left,t.right]);t.left=null;t.right=null;renderTally();const list=el(".pips-row");list.scrollLeft=list.scrollWidth}};
+ el("#undo").onclick=()=>{t.tiles.pop();renderTally()};
+ el("#cleartally").onclick=()=>{t.base=0;t.tiles=[];t.left=null;t.right=null;renderTally()};
+ el("#usetotal").onclick=()=>{if(t.left!==null||t.right!==null)return;state.draft[t.i]=tallySum();save();dialog.close();render()};
+}
+function openEdit(i){
+ editIndex=i;dialog.innerHTML='<div class="modal"><div class="modal-head"><h2>Edit double '+(state.start-i)+'</h2><button class="btn small" id="close">Cancel</button></div><div class="editfields">'+state.players.map((p,j)=>'<label class="editrow"><span class="name">'+esc(p)+'</span><input aria-label="'+esc(p)+' score" class="score" type="text" inputmode="numeric" maxlength="5" data-editvalue="'+j+'" value="'+state.rounds[i][j]+'"></label>').join("")+'</div><button id="saveedit" class="btn primary block record">Save changes</button>'+(i===state.rounds.length-1?'<button class="btn danger block" id="removeround">Remove last round</button>':'')+'</div>';
+ dialog.showModal();el("#close").onclick=()=>dialog.close();
+ const fields=[...dialog.querySelectorAll("[data-editvalue]")];fields.forEach(f=>f.oninput=()=>{f.value=f.value.replace(/[^0-9]/g,"").slice(0,5);el("#saveedit").disabled=fields.some(f=>f.value==="")});
+ el("#saveedit").onclick=()=>{if(fields.some(f=>f.value===""))return;state.rounds[i]=fields.map(f=>+f.value);save();dialog.close();render()};
+ if(el("#removeround"))el("#removeround").onclick=()=>{if(confirm("Remove this recorded round? Any current draft scores will be replaced.")){state.draft=state.rounds.pop();state.ended=false;save();dialog.close();render();window.scrollTo(0,0)}};
+}
+el("#importfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await importBackup(f)};
+function detectPips(data,w,h,sensitivity=50,scaleMode="auto"){
+ const W=w+1,N=(w+1)*(h+1);
+ const val=new Uint32Array(N), chrom=new Uint32Array(N);
+ for(let y=1;y<=h;y++){let v=0,c=0;for(let x=1;x<=w;x++){
+  let p=((y-1)*w+x-1)*4,r=data[p],g=data[p+1],b=data[p+2],m=Math.min(r,g,b),M=Math.max(r,g,b);
+  v+=m;c+=M-m; const q=y*W+x;val[q]=val[q-W]+v;chrom[q]=chrom[q-W]+c;
+ }}
+ function avg(ii,x,y,r){x=Math.round(x);y=Math.round(y);r=Math.round(r);const x1=Math.max(0,x-r),y1=Math.max(0,y-r),x2=Math.min(w,x+r+1),y2=Math.min(h,y+r+1);return (ii[y2*W+x2]-ii[y1*W+x2]-ii[y2*W+x1]+ii[y1*W+x1])/((x2-x1)*(y2-y1))}
+ let radii=[4,5.5,7,9,11.5,14,17,21,26,32];if(scaleMode==="small")radii=radii.filter(r=>r<=11.5);if(scaleMode==="large")radii=radii.filter(r=>r>=11.5);
+ const candidates=[], adjust=(sensitivity-50)*0.28;
+ for(const r of radii){
+ const step=Math.max(2,Math.round(r/3)),rad=Math.ceil(r*1.65);
+ let offsets=Array.from({length:12},(_,i)=>[Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]),patch=Math.max(1,Math.round(r*.16)),innerR=Math.max(1,Math.round(r*.46)),delta=19-adjust;
+ const strength=new Float32Array(Math.ceil(w/step)*Math.ceil(h/step)),cols=Math.ceil(w/step),rows=Math.ceil(h/step);
+ for(let gy=Math.ceil(rad/step);gy<rows-Math.ceil(rad/step);gy++){let y=gy*step;for(let gx=Math.ceil(rad/step);gx<cols-Math.ceil(rad/step);gx++){let x=gx*step;
+ const core=avg(val,x,y,innerR);
+ if(core>210+adjust)continue;
+ // inexpensive first pass using square annulus
+ const outer=avg(val,x,y,Math.round(r*1.35));
+ if(outer-core<11-adjust*.24)continue;
+ let dsum=0, good=0, white=0, brightSum=0, shape=0, cs=0;
+ for(const [ox,oy] of offsets){
+  const ix=x+ox*r*.54,iy=y+oy*r*.54,xx=x+ox*r*1.34,yy=y+oy*r*1.34;
+  const a=avg(val,ix,iy,patch),b=avg(val,xx,yy,patch),c=avg(chrom,xx,yy,patch);
+  const d=b-a;dsum+=Math.max(-30,Math.min(150,d));brightSum+=b;cs+=c;
+  if(d>delta)good++;
+  if(c<47+adjust&&b>65-adjust)white++;
+  if(b>core+delta)shape++;
+ }
+ // regular blobs with a lighter, neutral surround, not long straight lines
+ const vivid=avg(chrom,x,y,innerR)>100;
+ if(good<(vivid?6:8) || shape<(vivid?6:8) || white<(vivid?4:7) || brightSum/12<75-adjust || cs/12>(vivid?100:53)+adjust)continue;
+ let score=dsum/12 + good*2.2 + white*.9 + shape*1.2;
+ if(score<43-adjust)continue;
+ strength[gy*cols+gx]=score;
+ }}
+ for(let gy=1;gy<rows-1;gy++)for(let gx=1;gx<cols-1;gx++){
+  let s=strength[gy*cols+gx];if(!s)continue;
+  let best=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&strength[(gy+dy)*cols+gx+dx]>s)best=false;
+  if(best)candidates.push({x:gx*step,y:gy*step,r,s});
+ }
+ }
+ candidates.sort((a,b)=>b.s-a.s);
+ const chosen=[];
+ function shapeCheck(p){
+   let {x,y,r}=p,ring=[];
+   for(let k=0;k<16;k++){let a=k*Math.PI/8;ring.push(avg(val,x+Math.cos(a)*r*1.35,y+Math.sin(a)*r*1.35,Math.max(1,r*.15)))}
+   ring.sort((a,b)=>a-b);
+   const center=avg(val,x,y,Math.max(1,r*.38)),outside=ring[10];
+   if(outside-center<18-adjust)return null;
+   const cut=center+.48*(outside-center),lim=Math.ceil(r*1.85),side=lim*2+1,x0=x-lim,y0=y-lim;
+   if(x0<0||y0<0||x+lim>=w||y+lim>=h)return null;
+   const visited=new Uint8Array(side*side),queue=[lim*side+lim];
+   const pixel=(a,b)=>{let ix=((y0+b)*w+x0+a)*4;return Math.min(data[ix],data[ix+1],data[ix+2])};
+   if(pixel(lim,lim)>cut){let best=Infinity,seed=-1;for(let a=lim-Math.floor(r*.4);a<=lim+Math.floor(r*.4);a++)for(let b=lim-Math.floor(r*.4);b<=lim+Math.floor(r*.4);b++){let v=pixel(a,b);if(v<best){best=v;seed=b*side+a}}if(best>cut)return null;queue[0]=seed;}
+   visited[queue[0]]=1;let xmin=side,xmax=0,ymin=side,ymax=0,sx=0,sy=0,area=0;
+   for(let n=0;n<queue.length;n++){
+    let a=queue[n]%side,b=Math.floor(queue[n]/side);
+    if(a===0||b===0||a===side-1||b===side-1)return null;
+    area++;sx+=a;sy+=b;xmin=Math.min(xmin,a);xmax=Math.max(xmax,a);ymin=Math.min(ymin,b);ymax=Math.max(ymax,b);
+    for(let [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){let aa=a+da,bb=b+db,z=bb*side+aa;if(!visited[z]&&pixel(aa,bb)<=cut){visited[z]=1;queue.push(z)}}
+   }
+   const bw=xmax-xmin+1,bh=ymax-ymin+1,ratio=bw/bh,fill=area/(bw*bh),eff=Math.sqrt(area/Math.PI),cx=x0+sx/area,cy=y0+sy/area;
+   if(ratio<.65||ratio>1.55||fill<.53||eff<r*.56||eff>r*1.35||Math.hypot(cx-x,cy-y)>r*.5)return null;
+   return {x:cx,y:cy,r:eff,s:p.s};
+ }
+
+ for(const p of candidates){if(chosen.some(q=>(p.x-q.x)**2+(p.y-q.y)**2<(Math.max(p.r,q.r)*.85)**2))continue;let q=shapeCheck(p);if(q&&!chosen.some(c=>Math.hypot(c.x-q.x,c.y-q.y)<Math.max(c.r,q.r)*1.15))chosen.push(q)}
+ // Supplement very saturated colours (e.g. yellow next to other yellow dots).
+ const mask=new Uint8Array(w*h);
+ for(let j=0;j<mask.length;j++){let p=4*j;mask[j]=Math.max(data[p],data[p+1],data[p+2])-Math.min(data[p],data[p+1],data[p+2])>140-adjust*.4?1:0}
+ for(let j=0;j<mask.length;j++)if(mask[j]){
+  let queue=[j];mask[j]=0;let xmin=w,xmax=0,ymin=h,ymax=0,sx=0,sy=0;
+  for(let k=0;k<queue.length;k++){let ix=queue[k],x=ix%w,y=Math.floor(ix/w);sx+=x;sy+=y;xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+    if(x&&mask[ix-1]){mask[ix-1]=0;queue.push(ix-1)}
+    if(x<w-1&&mask[ix+1]){mask[ix+1]=0;queue.push(ix+1)}
+    if(y&&mask[ix-w]){mask[ix-w]=0;queue.push(ix-w)}
+    if(y<h-1&&mask[ix+w]){mask[ix+w]=0;queue.push(ix+w)}
+  }
+  const n=queue.length,bw=xmax-xmin+1,bh=ymax-ymin+1,r=Math.sqrt(n/Math.PI),x=sx/n,y=sy/n;
+  if(r<3||r>34||bw/bh<.65||bw/bh>1.55||n/(bw*bh)<.5||x-r*2<0||x+r*2>=w||y-r*2<0||y+r*2>=h)continue;
+  if(chosen.some(p=>Math.hypot(x-p.x,y-p.y)<Math.max(r,p.r)*1.25))continue;
+  let neutral=0;for(let i=0;i<12;i++){let a=i*Math.PI/6,xx=x+Math.cos(a)*r*1.5,yy=y+Math.sin(a)*r*1.5;if(avg(chrom,xx,yy,1)<47+adjust&&avg(val,xx,yy,1)>65-adjust)neutral++}
+  if(neutral>=5)chosen.push({x,y,r,s:50});
+ }
+ const med=chosen.map(p=>p.r).sort((a,b)=>a-b)[Math.floor(chosen.length/2)];
+ return chosen.filter(p=>{
+ if(!(p.r>med*.54&&p.r<med*1.85))return false;
+ // Brown wood visible in the small space between tiles can look circular.
+ // At high sensitivity leave ambiguous marks in for manual review.
+ const q=Math.max(1,Math.round(p.r*.45));let R=0,G=0,B=0,n=0;
+ for(let yy=Math.max(0,Math.round(p.y)-q);yy<=Math.min(h-1,Math.round(p.y)+q);yy++)for(let xx=Math.max(0,Math.round(p.x)-q);xx<=Math.min(w-1,Math.round(p.x)+q);xx++){let j=(yy*w+xx)*4;R+=data[j];G+=data[j+1];B+=data[j+2];n++}
+ R/=n;G/=n;B/=n;
+ if(sensitivity<75&&R>G+4&&G>B+3&&R-B>12&&R-B<85)return false;
+ return true;
+ });
+ 
+
+}
+
+let photo=null;
+function openPhoto(i,direct=false){
+ photo={i,frame:null,points:[],undo:[],sensitivity:50,zoom:1,mode:"add",blank:false,busy:false,changes:false,autoCount:0,batches:[],crop:null};
+ renderPhoto();if(!dialog.open)dialog.showModal();if(direct)el("#cameraFile").click();
+}
+const batchScore=p=>p.batches.reduce((sum,b)=>sum+b.score,0);
+const photoScore=p=>batchScore(p)+p.points.length+(p.blank?50:0);
+function finishPhoto(next=false){
+ const p=photo;if(!p||p.busy)return;
+ const score=photoScore(p);if(!scoreValid(score))return;
+ if(!score&&!confirm("No dots marked. Record 0 points?"))return;
+ state.draft[p.i]=score;save();render();
+ if(next){const i=state.draft.findIndex(x=>x===null);if(i>=0){openPhoto(i,true);return}}
+ photo=null;dialog.close();
+}
+function addBatch(){
+ const p=photo;if(!p||p.busy||!p.frame)return;
+ const score=p.points.length+(p.blank?50:0);
+ if(!score&&!confirm("Save this batch as zero?"))return;
+ p.batches.push({score,blank:p.blank});p.frame=null;p.points=[];p.blank=false;p.undo=[];p.crop=null;p.zoom=1;p.changes=false;
+ renderPhoto();el("#cameraFile").click();
+}
+function closePhoto(){
+ if(photo&&(photo.batches.length||photo.changes)&&!confirm("Discard the unsaved photo score?"))return;
+ photo=null;dialog.close();
+}
+function cropPhoto(){
+ const p=photo;if(!p||p.busy||!p.points.length)return;
+ if(p.crop){p.crop=null}else{
+  // Trim only empty margins around the detected pips; full photo remains available.
+  const margin=Math.max(22,...p.points.map(q=>q.r))*3;
+  const x=Math.max(0,Math.floor(Math.min(...p.points.map(q=>q.x))-margin)),y=Math.max(0,Math.floor(Math.min(...p.points.map(q=>q.y))-margin));
+  const x2=Math.min(p.frame.width,Math.ceil(Math.max(...p.points.map(q=>q.x))+margin)),y2=Math.min(p.frame.height,Math.ceil(Math.max(...p.points.map(q=>q.y))+margin));
+  p.crop={x,y,w:Math.max(1,x2-x),h:Math.max(1,y2-y)};
+ }
+ p.zoom=1;el("#photo-view").scrollTop=0;el("#photo-view").scrollLeft=0;updatePhotoUI();
+}
+function photoPickerHTML(){
+ return '<div class="two"><button class="btn primary" id="takephoto">Take photo</button><button class="btn secondary" id="choosephoto">Choose photo</button></div><input type="file" id="cameraFile" accept="image/*" capture="environment" hidden><input type="file" id="galleryFile" accept="image/*" hidden>';
+}
+function wirePhotoPicker(){
+ el("#takephoto").onclick=()=>el("#cameraFile").click();
+ el("#choosephoto").onclick=()=>el("#galleryFile").click();
+ [el("#cameraFile"),el("#galleryFile")].forEach(input=>input.onchange=()=>{const f=input.files&&input.files[0];input.value="";if(f)loadPhoto(f)});
+}
+function renderPhoto(){
+ const p=photo;if(!p)return;
+ const title='<div class="modal-head"><h2>Photo score · '+esc(state.players[p.i])+'</h2><button class="btn small" id="closephoto">Cancel</button></div>';
+ if(!p.frame){
+  dialog.innerHTML='<div class="modal">'+title+'<div class="photo-intro"><div class="photo-symbol" aria-hidden="true">◎</div><h3>'+(p.batches.length?'Scan another batch':'Photograph the remaining tiles')+'</h3><p>Place tiles face up on a plain surface, filling the frame. Avoid overlaps.'+(p.batches.length?' Keep previously scanned tiles out of this photo.':'')+'</p></div>'+photoPickerHTML()+(p.batches.length?'<div class="tally-total">Saved batches <strong>'+batchScore(p)+'</strong></div><button class="btn primary block record" id="usebatches">Use saved points</button>':'')+'<p class="hint" id="photostatus" role="status">'+(p.busy?'Opening photo…':'Photos are processed on your phone. Nothing is uploaded.')+'</p><button class="btn block" id="manualphoto">Count tiles manually instead</button></div>';
+  wirePhotoPicker();el("#closephoto").onclick=closePhoto;if(el("#usebatches"))el("#usebatches").onclick=()=>finishPhoto(false);el("#manualphoto").onclick=()=>{const i=p.i,base=p.batches.length?batchScore(p):(state.draft[i]??0);photo=null;tally={i,base,left:null,right:null,tiles:[]};renderTally()};return;
+ }
+ dialog.innerHTML='<div class="modal photo-modal">'+title+
+ '<div class="tally-total"><div>Review detected dots<div class="hint" id="photostatus" role="status">Check each marked pip before saving.</div></div><strong id="photototal" aria-live="polite">0</strong></div>'+
+ '<div class="photo-toolbar"><div class="photo-toolgroup"><button class="btn small secondary" id="photoadd" aria-pressed="true">＋ Add dot</button><button class="btn small" id="photoremove" aria-pressed="false">− Remove</button></div><div class="photo-toolgroup"><button class="btn small" id="zoomout" aria-label="Zoom out">−</button><span id="zoomlabel">1×</span><button class="btn small" id="zoomin" aria-label="Zoom in">＋</button></div></div>'+
+ '<div class="photo-view" id="photo-view"><canvas id="photo-canvas" aria-label="Photo with detected pips marked. Tap to add or remove a dot." role="img"></canvas></div>'+
+ '<p class="hint" id="photohint">Tap a missed pip to add it. Switch to Remove to delete incorrect marks. Zoom in if needed.</p>'+
+ '<div class="two"><button class="btn small" id="photoundo">Undo edit</button><button class="btn small" id="photoscan">Rescan</button><button class="btn small" id="photofit">Fit dots</button></div>'+
+ '<label class="photo-sensitivity"><span class="label">Detection sensitivity</span><select class="field" id="photosensitivity"><option value="25">Fewer marks</option><option value="50">Standard</option><option value="80">More marks</option></select></label>'+
+ (state.blank===50&&!p.batches.some(b=>b.blank)?'<label class="blank-option"><input type="checkbox" id="blankphoto" '+(p.blank?'checked':'')+'> Double blank present (+50 points)</label>':'')+
+ '<button class="btn primary block record" id="usephoto">Use score</button><div class="two"><button class="btn secondary" id="nextphoto">Save &amp; scan next</button><button class="btn" id="addbatch">Add another photo</button></div>'+
+ (state.draft[p.i]!==null?'<p class="hint">This replaces the existing '+state.draft[p.i]+' points entered for this player.</p>':'')+
+ '<details class="photo-replace"><summary>Use a different photo</summary>'+photoPickerHTML()+'</details></div>';
+ el("#closephoto").onclick=closePhoto;wirePhotoPicker();
+ el("#photosensitivity").value=String(p.sensitivity);
+ el("#photosensitivity").onchange=()=>{let sens=+el("#photosensitivity").value;if(p.changes&&!confirm("Changing sensitivity will reset your manual dot edits. Continue?")){el("#photosensitivity").value=String(p.sensitivity);return}p.sensitivity=sens;scanPhoto()};
+ el("#photoscan").onclick=()=>{if(!p.changes||confirm("Rescan this photo and reset your manual dot edits?"))scanPhoto()};
+ el("#photoadd").onclick=()=>{p.mode="add";updatePhotoUI()};
+ el("#photoremove").onclick=()=>{p.mode="remove";updatePhotoUI()};
+ el("#zoomin").onclick=()=>changePhotoZoom(1);
+ el("#zoomout").onclick=()=>changePhotoZoom(-1);
+ el("#photoundo").onclick=()=>{if(p.undo.length){const edit=p.undo.pop();if(edit.type==="add")p.points.splice(edit.index,1);else p.points.splice(edit.index,0,edit.point);p.changes=p.undo.length>0;updatePhotoUI()}};
+ if(el("#blankphoto"))el("#blankphoto").onchange=()=>{p.blank=el("#blankphoto").checked;updatePhotoUI()};
+ el("#usephoto").onclick=()=>finishPhoto(false);
+ el("#nextphoto").onclick=()=>finishPhoto(true);
+ el("#addbatch").onclick=addBatch;
+ el("#photofit").onclick=cropPhoto;
+ el("#photo-canvas").onclick=e=>{if(!photo||p.busy)return;const r=e.currentTarget.getBoundingClientRect(),crop=p.crop||{x:0,y:0,w:p.frame.width,h:p.frame.height},x=crop.x+(e.clientX-r.left)*crop.w/r.width,y=crop.y+(e.clientY-r.top)*crop.h/r.height;editPhotoPoint(x,y)};
+ const c=el("#photo-canvas");c.width=p.frame.width;c.height=p.frame.height;
+ updatePhotoUI();
+}
+function editPhotoPoint(x,y){
+ const p=photo;if(!p||p.busy||!p.frame)return;
+ let closest=-1,dist=Infinity;for(let i=0;i<p.points.length;i++){let q=p.points[i],d=Math.hypot(q.x-x,q.y-y);if(d<dist){dist=d;closest=i}}
+ const median=p.points.length?p.points.map(q=>q.r).sort((a,b)=>a-b)[Math.floor(p.points.length/2)]:Math.max(5,p.frame.width*.009);
+ if(p.mode==="remove"){
+  if(closest<0||dist>Math.max(p.points[closest].r*1.5,median*1.3))return;
+  const point=p.points.splice(closest,1)[0];p.undo.push({type:"remove",index:closest,point});
+ }else{
+  if(closest>=0&&dist<Math.max(p.points[closest].r*.8,median*.65))return;
+  const point={x,y,r:median,manual:true};p.undo.push({type:"add",index:p.points.length,point});p.points.push(point);
+ }
+ p.changes=true;updatePhotoUI();
+}
+function changePhotoZoom(delta){
+ const p=photo;if(!p)return;
+ const v=el("#photo-view"),centerX=(v.scrollLeft+v.clientWidth/2)/p.zoom,centerY=(v.scrollTop+v.clientHeight/2)/p.zoom;
+ p.zoom=Math.max(1,Math.min(4,p.zoom+delta));updatePhotoUI();v.scrollLeft=Math.max(0,centerX*p.zoom-v.clientWidth/2);v.scrollTop=Math.max(0,centerY*p.zoom-v.clientHeight/2);
+}
+function updatePhotoUI(){
+ const p=photo,c=el("#photo-canvas");if(!p||!c)return;
+ const crop=p.crop||{x:0,y:0,w:p.frame.width,h:p.frame.height};if(c.width!==crop.w)c.width=crop.w;if(c.height!==crop.h)c.height=crop.h;
+ const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(p.frame,crop.x,crop.y,crop.w,crop.h,0,0,c.width,c.height);
+ for(const q of p.points){const r=Math.max(q.r,4);ctx.beginPath();ctx.arc(q.x-crop.x,q.y-crop.y,r+1,0,Math.PI*2);ctx.lineWidth=Math.max(2.3,c.width/480);ctx.strokeStyle="#123d3b";ctx.stroke();ctx.beginPath();ctx.arc(q.x-crop.x,q.y-crop.y,r+1,0,Math.PI*2);ctx.lineWidth=Math.max(1.3,c.width/720);ctx.strokeStyle=q.manual?"#ffe267":"#20ffd2";ctx.stroke()}
+ c.style.width=(p.zoom*100)+"%";el("#zoomlabel").textContent=p.zoom+"×";el("#zoomout").disabled=p.zoom===1;el("#zoomin").disabled=p.zoom===4;
+ el("#photoadd").classList.toggle("secondary",p.mode==="add");el("#photoadd").setAttribute("aria-pressed",p.mode==="add");el("#photoremove").classList.toggle("secondary",p.mode==="remove");el("#photoremove").setAttribute("aria-pressed",p.mode==="remove");
+ el("#photoundo").disabled=p.busy||p.undo.length===0;el("#photoscan").disabled=p.busy;el("#photosensitivity").disabled=p.busy;el("#usephoto").disabled=p.busy;el("#photoadd").disabled=p.busy;el("#photoremove").disabled=p.busy;
+ el("#photofit").disabled=p.busy||!p.points.length;el("#photofit").textContent=p.crop?"Full photo":"Fit dots";el("#addbatch").disabled=p.busy;el("#nextphoto").disabled=p.busy||!state.draft.some((x,i)=>i!==p.i&&x===null);
+ const score=photoScore(p);el("#photototal").textContent=p.busy?"…":score;el("#usephoto").textContent=p.busy?"Scanning…":"Use "+score+" points";
+ el("#photostatus").textContent=p.busy?"Finding round coloured dots…":p.points.length+" dots in this photo"+(p.blank?" + 50 blank bonus":"")+(p.batches.length?" · "+batchScore(p)+" earlier points":"");
+ el("#photohint").textContent=p.busy?"Please wait while the photo is checked on your device.":p.mode==="add"?"Tap any missed pip to add it. Turquoise circles are automatic; yellow circles are added by you.":"Tap an incorrect circle to remove it. Use Undo edit if needed.";
+}
+async function loadPhoto(file){
+ const p=photo;if(!p||p.busy)return;
+ if(p.changes&&!confirm("Replace this photo and discard your manual dot edits?"))return;
+ p.busy=true;let url;
+ const status=el("#photostatus");if(status)status.textContent="Opening photo…";
+ try{
+  url=URL.createObjectURL(file);
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  if(photo!==p)return;
+  if(!img.naturalWidth||!img.naturalHeight)throw Error("Empty image");
+  let factor=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),frame=document.createElement("canvas");
+  frame.width=Math.max(1,Math.round(img.naturalWidth*factor));frame.height=Math.max(1,Math.round(img.naturalHeight*factor));
+  const ctx=frame.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,frame.width,frame.height);ctx.drawImage(img,0,0,frame.width,frame.height);
+  p.frame=frame;p.crop=null;p.points=[];p.undo=[];p.changes=false;p.zoom=1;p.blank=false;p.mode="add";renderPhoto();scanPhoto();
+ }catch(err){
+  if(photo===p){p.busy=false;const s=el("#photostatus");if(s)s.textContent="Could not open this image. Try a JPEG or PNG photo.";if(p.frame)updatePhotoUI()}
+ }finally{if(url)URL.revokeObjectURL(url)}
+}
+function scanPhoto(){
+ const p=photo;if(!p||!p.frame)return;
+ p.busy=true;p.undo=[];p.changes=false;p.crop=null;updatePhotoUI();
+ setTimeout(()=>{
+  if(photo!==p||!dialog.open)return;
+  let worker=null,settled=false,timeout=null;
+  const clean=()=>{if(worker){worker.terminate();worker=null}if(timeout!==null)clearTimeout(timeout)};
+  const complete=points=>{if(settled)return;settled=true;clean();if(photo!==p||!dialog.open)return;p.points=points;p.autoCount=points.length;p.busy=false;updatePhotoUI()};
+  const fallback=()=>{
+   if(settled)return;clean();if(photo!==p||!dialog.open)return;
+   try{const im=p.frame.getContext("2d",{willReadFrequently:true}).getImageData(0,0,p.frame.width,p.frame.height);complete(detectPips(im.data,im.width,im.height,p.sensitivity))}
+   catch(e){complete([]);if(photo===p)el("#photostatus").textContent="Automatic detection failed. Use Add dot to mark the pips manually."}
+  };
+  try{
+   if(typeof Worker==="undefined"){fallback();return}
+   const im=p.frame.getContext("2d",{willReadFrequently:true}).getImageData(0,0,p.frame.width,p.frame.height);
+   worker=new Worker("./photo-worker.js");worker.onmessage=e=>{if(Array.isArray(e.data?.points))complete(e.data.points);else fallback()};worker.onerror=fallback;
+   worker.postMessage({data:im.data,width:im.width,height:im.height,sensitivity:p.sensitivity},[im.data.buffer]);
+   timeout=setTimeout(fallback,25000);
+  }catch(e){fallback()}
+ },70);
+}
+dialog.addEventListener("cancel",e=>{if(photo){e.preventDefault();closePhoto()}});
+dialog.addEventListener("close",()=>{if(!dialog.open)photo=null});
+
+let installPrompt=null;
+const standalone=()=>window.matchMedia?.("(display-mode: standalone)")?.matches||navigator.standalone===true;
+const installButton=el("#installapp");
+function installState(){installButton.hidden=!!standalone();installButton.textContent="Install app"}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;installState()});
+window.addEventListener("appinstalled",()=>{installPrompt=null;installState();requestPersistence()});
+async function requestPersistence(){try{if(navigator.storage?.persist)await navigator.storage.persist()}catch{}}
+installButton.onclick=async()=>{
+ if(installPrompt){const prompt=installPrompt;installPrompt=null;try{await prompt.prompt();await prompt.userChoice;requestPersistence()}catch{}installState();return}
+ dialog.innerHTML='<div class="modal"><div class="modal-head"><h2>Install on your phone</h2><button class="btn small" id="closeinstall">Close</button></div><div class="install-guide"><h3>Android · Chrome</h3><ol><li>Open this page in Chrome, not just an in-app preview.</li><li>Open the three-dot browser menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol><h3>iPhone · Safari</h3><ol><li>Tap Share.</li><li>Choose <b>Add to Home Screen</b>.</li></ol><p class="sub">Open the installed app once while connected. Wait for Offline ready before playing without internet.</p></div></div>';
+ if(!dialog.open)dialog.showModal();el("#closeinstall").onclick=()=>dialog.close();
+};
+installState();
+function setOfflineReady(ok){const badge=el("#offlinestatus");badge.textContent=ok?"Offline ready":"Online setup";badge.classList.toggle("ready",ok)}
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
+  reg.update().catch(()=>{});
+  return navigator.serviceWorker.ready;
+ }).then(()=>{setOfflineReady(true);if(standalone())requestPersistence()}).catch(()=>setOfflineReady(false));
+}else setOfflineReady(false);
+el("#historyapp").onclick=openHistory;
+
+render();
+</script>
+</body>
+</html>
