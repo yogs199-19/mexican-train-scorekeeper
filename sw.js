@@ -1,15 +1,15 @@
 /* App shell only; user scores and photos are never transmitted or cached here. */
-const SHELL=["./","./manifest.webmanifest","./manifest.webmanifest?v=4","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./photo-worker.js"];
+const SHELL=["./","./manifest.webmanifest","./manifest.webmanifest?v=5","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./photo-worker.js","./cloud-config.js","./cloud.js"];
 const ROOT=new URL("./",self.registration.scope).href;
 const CACHE_PREFIX="mexican-train-shell:"+ROOT+":";
-const CACHE=CACHE_PREFIX+"v4";
+const CACHE=CACHE_PREFIX+"v5";
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   // Make sure a sign-in redirect has not been cached in place of the app.
-  const home=await fetch(new Request(ROOT+"?shell=4",{credentials:"include",cache:"reload"}));
+  const home=await fetch(new Request(ROOT+"?shell=5",{credentials:"include",cache:"reload"}));
   const body=await home.clone().text();
-  if(!home.ok||!body.includes("manifest.webmanifest?v=4")||!body.includes("mexican-train-app-v2"))throw Error("App shell not available");
+  if(!home.ok||!body.includes("manifest.webmanifest?v=5")||!body.includes("mexican-train-app-v2"))throw Error("App shell not available");
   await cache.put(ROOT,home);
   for(const asset of SHELL.slice(1)){
    const url=new URL(asset,ROOT).href, response=await fetch(new Request(url,{credentials:"include",cache:"reload"}));

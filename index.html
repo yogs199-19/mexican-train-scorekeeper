@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#153e3b">
 <title>Mexican Train Scorekeeper</title>
 <meta name="description" content="Offline domino scorekeeper with photo pip detection">
-<link rel="manifest" href="./manifest.webmanifest?v=4" crossorigin="use-credentials">
+<link rel="manifest" href="./manifest.webmanifest?v=5" crossorigin="use-credentials">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38,10 +38,13 @@ main{gap:13px;padding-top:14px}.card{border-radius:17px;padding:16px}.sub{font-s
 .photo-toolbar{gap:6px}.photo-view{max-height:43dvh}.photo-modal .two>.btn{min-width:0;font-size:13px;padding-inline:8px}.photo-modal .record{margin-top:4px}.photo-modal .hint{font-size:13px}.photo-modal .tally-total{position:sticky;top:0;z-index:2}
 @media(max-width:390px){.entryrow{grid-template-columns:minmax(0,1fr) 62px 130px;gap:6px}.entry-actions .btn{font-size:12px}.head{gap:7px}.head h1{font-size:18px}.head-actions .btn{font-size:11px;padding:6px 8px}.app-icon{width:40px;height:40px}.card{padding:14px}}
 @media(max-width:330px){.entryrow{grid-template-columns:minmax(0,1fr) 60px 112px;gap:4px}.head-actions{flex-direction:column}.head-actions .btn{min-height:29px}}
+/* Shared-room controls occupy a full-width line below the compact phone header. */
+#cloudbar{max-width:720px;margin:0 auto;padding:10px 14px 0}.cloud-bar-inner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:1px solid var(--stroke);border-radius:14px;padding:7px 9px}.cloud-state{font-size:12px;color:var(--muted);font-weight:650;text-align:right;overflow-wrap:anywhere}.room-code{background:var(--brand2);padding:18px 8px;border-radius:14px;text-align:center;font-size:24px;letter-spacing:1px;font-weight:820;font-variant-numeric:tabular-nums}.cloud-bar-inner .btn{white-space:nowrap}
 </style>
 </head>
 <body>
 <header><div class="head"><img src="./icon-192.png" alt="" class="app-icon"><div class="brandline"><h1>Mexican Train</h1><p id="offlinestatus" role="status">Online setup</p></div><div class="head-actions"><button class="btn small" id="historyapp">History</button><button class="btn small" id="installapp">Install app</button></div></div></header>
+<div id="cloudbar"></div>
 <main id="app"></main>
 <dialog id="dialog"></dialog>
 <input type="file" accept=".json,application/json" id="importfile" hidden>
@@ -100,14 +103,17 @@ function save(){
   localStorage.setItem(STORE_KEY,JSON.stringify({version:2,active:validate(state)?state:null,history:pastGames}));
   storageOK=true;
  }catch(e){storageOK=false}
+ window.mtCloud?.onSave();
 }
 function allGames(){
  const list=validate(state)?[state,...pastGames.filter(g=>g.gameId!==state.gameId)]:pastGames;
  return list.slice().sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
 }
-function startNew(players,start,blank){
+function startNew(players,start,blank,sharedRematch=false){
+ const previous=state;
  if(validate(state))archiveGame(state);
  state=normalizeGame({version:1,players:players.slice(),start,blank,rounds:[],draft:players.map(()=>null),ended:false});
+ if(sharedRematch)window.mtCloud?.rematch(previous,state);
  save();render();window.scrollTo(0,0);
 }
 function newSetup(){
@@ -184,6 +190,7 @@ const totals=()=>state.players.map((_,i)=>state.rounds.reduce((sum,r)=>sum+r[i],
 const finished=()=>state.ended||state.rounds.length>=state.start+1;
 const roundNo=()=>state.start-state.rounds.length;
 function render(){
+ if(window.mtCloud?.renderViewer())return;
  if(!state.players.length){renderSetup();return}
  const rounds=state.rounds.length, scores=totals(),done=finished();
  const listing=state.players.map((name,i)=>({name,i,score:scores[i]})).sort((a,b)=>a.score-b.score||a.i-b.i);
@@ -196,7 +203,7 @@ function render(){
   '<section class="card"><div class="sectionhead"><h2>'+(done?'Final standings':'Leaderboard')+'</h2><span class="tag">Lowest wins</span></div><div class="standing">'+listing.map((p,i)=>'<div class="standingrow"><div class="rank">'+(rounds?ranks[i]+".":"–")+'</div><div class="name">'+esc(p.name)+'</div><div class="total">'+p.score+'<small>pts</small></div></div>').join("")+'</div>'+(rounds?'':'<p class="sub">Standings update after the first round.</p>')+'</section>'+
   '<section class="card"><div class="sectionhead"><h2>Round history</h2><span class="tag">'+rounds+' saved</span></div>'+(rounds?'<div class="history"><table><thead><tr><th>Double</th>'+state.players.map(p=>'<th>'+esc(p)+'</th>').join("")+'<th></th></tr></thead><tbody>'+state.rounds.map((r,i)=>'<tr><td>'+ (state.start-i)+'</td>'+r.map(n=>'<td>'+n+'</td>').join("")+'<td><button class="edit" data-edit="'+i+'">Edit</button></td></tr>').join("")+'</tbody></table></div>':'<p class="sub">No rounds recorded yet.</p>')+'</section>'+
   '<div class="footer">'+(done?'<button class="btn primary" id="rematch">Rematch</button>':'')+(done&&state.ended&&rounds<state.start+1?'<button class="btn" id="resume">Resume game</button>':!done?'<button class="btn" id="finish">Finish early</button>':'')+'<button class="btn" id="export">Save backup</button><button class="btn" id="load">Load backup</button><button class="btn" id="new">New game</button><button class="btn" id="csv">Export CSV</button></div>'+
-  (storageOK?'<p class="hint" style="text-align:center">Scores stay on this device. Back up your games to keep them safe.</p>':'<div class="notice">This browser cannot save automatically. Use Save backup before closing.</div>');
+  (storageOK?'<p class="hint" style="text-align:center">Local games stay on this device. Shared rooms sync recorded scores; photos stay here.</p>':'<div class="notice">This browser cannot save automatically. Use Save backup before closing.</div>');
  if(!done){
   app.querySelectorAll("[data-score]").forEach(input=>{input.addEventListener("input",()=>{const i=Number(input.dataset.score);input.value=input.value.replace(/[^0-9]/g,"").slice(0,5);state.draft[i]=input.value===""?null:Number(input.value);save();updateEntry()});input.addEventListener("focus",()=>input.select())});
   app.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>openPhoto(+b.dataset.photo,true));
@@ -209,7 +216,7 @@ function render(){
  app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(+b.dataset.edit));
  el("#export").onclick=exportBackup;el("#load").onclick=()=>el("#importfile").click();
  el("#new").onclick=newSetup;el("#csv").onclick=()=>downloadScores(state);
- if(el("#rematch"))el("#rematch").onclick=()=>startNew(state.players,state.start,state.blank);
+ if(el("#rematch"))el("#rematch").onclick=()=>startNew(state.players,state.start,state.blank,true);
  if(el("#finish"))el("#finish").onclick=()=>{if(confirm("Finish the game with "+rounds+" recorded rounds? Unrecorded scores will not count.")){state.ended=true;save();render()}};
  if(el("#resume"))el("#resume").onclick=()=>{state.ended=false;save();render()};
 }
@@ -537,5 +544,7 @@ el("#historyapp").onclick=openHistory;
 
 render();
 </script>
+<script src="./cloud-config.js"></script>
+<script src="./cloud.js"></script>
 </body>
 </html>

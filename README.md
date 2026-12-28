@@ -18,8 +18,16 @@ Open the app in Chrome on Android or Safari on iPhone, then use **Install app** 
 
 ## Privacy
 
-The app runs in the browser, and photo pip counting is performed on your device. The app does not upload your scores or photos. Saved games are local to the device and browser/site address; export a backup before clearing site data or switching between hosts. The website host may receive ordinary request information when you load the app.
+Photo counting runs entirely on your device. Local-only games and photos are never uploaded. If you explicitly create a shared room, the app uploads the player names, recorded scores and room history to the dedicated Supabase project; no photos or unfinished score drafts are uploaded. Anyone with the private room link can view its scores, and only the separate host recovery key allows edits and deletion. Do not publish room links or recovery keys. Local-only games are stored per browser/site address; export a backup before clearing site data or switching hosts. Website and database hosts may receive normal request information.
+
+## Shared rooms
+
+1. Start a game, enter player names, and tap **Play together → Create shared room**.
+2. Copy the invitation link or share the 12-character room code. Guests can open the live scoreboard without creating an account. The host records scores; guests receive updated standings when online (approximately every eight seconds).
+3. Keep your **private host recovery key** separately from the invitation link. You can recover edit access on another device using the code and key.
+4. Rematches in the same room retain the previous game and group win/average-score statistics (up to 100 previous games). The host can record offline and the app queues updates for reconnection; simultaneous host edits trigger a conflict prompt rather than silently overwriting.
+5. Export local backups regularly. The host can delete a shared room in the Play together menu. Free Supabase plans can pause after inactivity, so set up or restore the database before relying on live play.
 
 ## Hosting
 
-The repository contains the self-contained static app; no server, API key, build system or external JavaScript libraries are needed. Host the files on HTTPS (or use a local development web server at localhost) for full PWA support. GitHub Pages can deploy directly from the root of the main branch.
+The static app does not need a build system. The optional cloud feature uses a dedicated Supabase database and Edge Function. SQL setup is in `supabase.sql`; the function source is `edge-room.ts`. Only a browser-safe publishable key is in `cloud-config.js`; never add service-role or secret keys to this public repository. The private tables have RLS enabled and no visitor grants; the Edge Function authorizes room access. Deployment hosts are explicitly allowed in the function. Host the files over HTTPS for PWA support. GitHub Pages deploys from the root of main. The two hosted versions can use the same cloud room code, but local history stays separate.
